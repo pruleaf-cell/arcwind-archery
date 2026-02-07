@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arcwind Archery</title>
+    <meta
+      name="description"
+      content="Arcwind Archery: a high-depth browser archery game with arcade and challenge modes."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar" aria-label="Game HUD Header">
+        <div class="brand-block">
+          <p class="kicker">Precision Archery Simulator</p>
+          <h1>Arcwind Archery</h1>
+        </div>
+
+        <div class="hud" id="hud" aria-live="polite">
+          <div class="chip">
+            <span>Score</span>
+            <strong id="hudScore">0</strong>
+          </div>
+          <div class="chip">
+            <span>Time</span>
+            <strong id="hudTime">0.0</strong>
+          </div>
+          <div class="chip">
+            <span>Lives</span>
+            <strong id="hudLives">0</strong>
+          </div>
+          <div class="chip">
+            <span>Combo</span>
+            <strong id="hudCombo">x0</strong>
+          </div>
+          <div class="chip">
+            <span>Multiplier</span>
+            <strong id="hudMultiplier">x1.0</strong>
+          </div>
+          <div class="chip">
+            <span>Wind</span>
+            <strong id="hudWind">+0.0</strong>
+          </div>
+          <div class="chip objective-chip">
+            <span>Objective</span>
+            <strong id="hudObjective">Warm up</strong>
+          </div>
+          <div class="chip powerup-chip">
+            <span>Power-up</span>
+            <strong id="hudPowerup">None</strong>
+          </div>
+        </div>
+      </header>
+
+      <main class="arena-frame">
+        <canvas
+          id="gameCanvas"
+          width="1280"
+          height="720"
+          aria-label="Arcwind game canvas"
+          role="img"
+        ></canvas>
+
+        <section class="screen-layer" id="screenLayer" aria-live="polite">
+          <article class="screen-card" id="screenMain" data-screen="main-menu">
+            <h2>Main Menu</h2>
+            <p>
+              Read the wind, master your release timing, and survive escalating pressure.
+            </p>
+            <div class="button-row">
+              <button type="button" id="btnOpenMode" autofocus>Play</button>
+              <button type="button" id="btnOpenSettingsMain">Settings</button>
+            </div>
+            <div class="leaderboard-panel">
+              <h3>Arcade Top 5</h3>
+              <ol id="mainArcadeBoard" class="score-list"></ol>
+            </div>
+          </article>
+
+          <article class="screen-card hidden" id="screenMode" data-screen="mode-select">
+            <h2>Mode Select</h2>
+            <p>Choose your run type.</p>
+            <div class="button-grid two-up">
+              <button type="button" id="btnStartArcade">Arcade</button>
+              <button type="button" id="btnOpenChallenges">Challenges</button>
+            </div>
+            <div class="button-row">
+              <button type="button" class="ghost" id="btnBackMode">Back</button>
+            </div>
+          </article>
+
+          <article class="screen-card hidden" id="screenChallenges" data-screen="challenge-select">
+            <h2>Challenge Select</h2>
+            <p id="featuredChallengeText">Featured challenge appears here.</p>
+            <div id="challengeList" class="challenge-list" aria-label="Challenge list"></div>
+            <div class="button-row">
+              <button type="button" class="ghost" id="btnBackChallenges">Back</button>
+            </div>
+          </article>
+
+          <article class="screen-card hidden" id="screenSettings" data-screen="settings">
+            <h2>Settings</h2>
+            <div class="setting-row">
+              <label for="settingVolume">Master Volume</label>
+              <input id="settingVolume" type="range" min="0" max="1" step="0.01" />
+            </div>
+            <div class="setting-row checkbox-row">
+              <input id="settingMuted" type="checkbox" />
+              <label for="settingMuted">Mute Audio</label>
+            </div>
+            <div class="setting-row checkbox-row">
+              <input id="settingContrast" type="checkbox" />
+              <label for="settingContrast">High Contrast Mode</label>
+            </div>
+            <div class="setting-row checkbox-row">
+              <input id="settingReducedMotion" type="checkbox" />
+              <label for="settingReducedMotion">Reduced Motion</label>
+            </div>
+            <div class="button-row">
+              <button type="button" id="btnSaveSettings">Save</button>
+              <button type="button" class="ghost" id="btnBackSettings">Back</button>
+            </div>
+          </article>
+
+          <article class="screen-card hidden" id="screenPause" data-screen="pause">
+            <h2>Paused</h2>
+            <p>Take a breath and jump back in.</p>
+            <div class="button-row">
+              <button type="button" id="btnResume">Resume</button>
+              <button type="button" id="btnPauseSettings">Settings</button>
+              <button type="button" class="ghost" id="btnPauseMenu">Main Menu</button>
+            </div>
+          </article>
+
+          <article class="screen-card hidden result-card" id="screenResults" data-screen="results">
+            <h2 id="resultsTitle">Results</h2>
+            <p id="resultsSummary">Run summary appears here.</p>
+            <div class="medal" id="resultsMedal" aria-label="Medal result">-</div>
+            <div class="stats-grid">
+              <div><span>Accuracy</span><strong id="resultsAccuracy">0%</strong></div>
+              <div><span>Best Combo</span><strong id="resultsCombo">x0</strong></div>
+              <div><span>XP</span><strong id="resultsXp">+0</strong></div>
+              <div><span>Level</span><strong id="resultsLevel">1</strong></div>
+            </div>
+            <div class="button-row">
+              <button type="button" id="btnPlayAgain">Play Again</button>
+              <button type="button" id="btnResultsMenu" class="ghost">Main Menu</button>
+            </div>
+          </article>
+        </section>
+      </main>
+
+      <footer class="control-strip" aria-label="Controls and profile">
+        <p><strong>Aim:</strong> Mouse/touch or <kbd>Arrow Keys</kbd>/<kbd>WASD</kbd></p>
+        <p><strong>Shoot:</strong> Hold + release click/touch or <kbd>Space</kbd></p>
+        <p><strong>Pause:</strong> <kbd>Esc</kbd></p>
+        <p><strong>Profile:</strong> Level <span id="profileLevel">1</span> | XP <span id="profileXp">0</span></p>
+      </footer>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
