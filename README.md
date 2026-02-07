@@ -2,6 +2,8 @@
 
 Arcwind Archery is a vanilla JavaScript browser game with two game modes, dynamic wind physics, target archetypes, progression, and persistent leaderboards.
 
+Live: https://pruleaf-cell.github.io/arcwind-archery/
+
 ## Features
 
 - `Arcade` mode with escalating difficulty, time/life pressure, and high-score chase.
